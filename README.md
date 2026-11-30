@@ -2,9 +2,11 @@
 
 VRChat のフレンド管理ツール VRCX の公式安定版を、64 ビット Intel・AMD (x86_64) の Linux にインストールできます。Debian・Ubuntu では APT、Fedora では DNF を使います。
 
+VRCX の起動には Landguard と、Landlock ABI 3 を有効にした Linux 6.2 以降のカーネルが必要です。先に Landguard の配布リポジトリを登録してください。[Landguard のインストール手順](https://github.com/nexryai/landguard#readme)
+
 ## Debian・Ubuntu (APT)
 
-次のコマンドで公開鍵と配布リポジトリを登録し、VRCX をインストールします。Debian 12・13、Ubuntu 24.04 向けです。
+次のコマンドで公開鍵と配布リポジトリを登録し、VRCX をインストールします。Debian 12・13、Ubuntu 24.04 向けです。Debian 12 の標準カーネルを使用している場合は、先に上記のカーネル要件を満たしてください。
 
 ```sh
 curl -fLO https://nexryai.github.io/vrcx-repo/vrcx-archive-key.asc
@@ -52,4 +54,4 @@ VRChat のログを読み込むには、Steam のライブラリ設定ファイ�
 
 アプリ一覧から **VRCX** を起動するか、端末で `vrcx` を実行し、VRChat アカウントでログインします。Wayland セッションではネイティブ Wayland で起動します。
 
-サンドボックスで許可するファイルは、VRCX のデータと所定の VRChat 関連パスに限られます。独自のフォルダーを使う場合は、そのパスに限ったローカルポリシーが必要です。AppArmor の追加ルールは `/etc/apparmor.d/local/opt.VRCX.VRCX` に配置できます。
+サンドボックスで許可するファイルは、VRCX のデータと所定の VRChat 関連パスに限られます。独自のフォルダーを使う場合は、そのパスに限ったローカルポリシーが必要です。Landguard の設定は `/etc/landguard/rules.d/app.vrcx.yaml` にあります。AppArmor の追加ルールは `/etc/apparmor.d/local/opt.VRCX.VRCX` に配置できます。

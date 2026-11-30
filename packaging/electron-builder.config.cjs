@@ -1,6 +1,9 @@
 const { resolve } = require('node:path');
 const upstream = require(resolve('electron-builder.config.js'));
 const launcher = `${resolve(__dirname, 'vrcx')}=/usr/bin/vrcx`;
+const profilePath = '/etc/landguard/rules.d/app.vrcx.yaml';
+const profile = `${resolve(__dirname, 'landguard/app.vrcx.yaml')}=${profilePath}`;
+const conffile = `--config-files=${profilePath}`;
 
 module.exports = {
     ...upstream,
@@ -10,7 +13,6 @@ module.exports = {
     ],
     linux: {
         ...upstream.linux,
-        executableArgs: ['--ozone-platform=auto'],
         artifactName: '${name}-${version}-${arch}.${ext}'
     },
     deb: {
@@ -18,12 +20,13 @@ module.exports = {
         afterInstall: resolve(__dirname, 'apparmor/postinst'),
         afterRemove: resolve(__dirname, 'apparmor/postrm'),
         fpm: [
-            launcher,
+            conffile, launcher, profile,
             `${resolve(__dirname, 'apparmor/vrcx.rules')}=/usr/share/vrcx/apparmor.rules`,
             `${resolve(__dirname, 'apparmor/render-profile')}=/usr/share/vrcx/render-apparmor-profile`
         ],
         depends: [
             'apparmor',
+            'landguard (>= 0.1.0)',
             'libwayland-client0',
             'libasound2 | libasound2t64',
             'libatk-bridge2.0-0 | libatk-bridge2.0-0t64',
@@ -48,9 +51,10 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: [launcher, '--rpm-rpmbuild-define=_build_id_links none'],
+        fpm: [conffile, '--rpm-rpmbuild-define=_build_id_links none', launcher, profile],
         depends: [
             'alsa-lib',
+            'landguard >= 0.1.0',
             'at-spi2-core',
             'cups-libs',
             'gtk3',

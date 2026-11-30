@@ -11,6 +11,7 @@ domain_type(vrcx_t)
 domain_entry_file(vrcx_t, vrcx_exec_t)
 role unconfined_r types vrcx_t;
 domtrans_pattern(unconfined_t, vrcx_exec_t, vrcx_t)
+allow unconfined_t vrcx_t:process2 nnp_transition;
 
 type vrcx_app_t;
 files_type(vrcx_app_t)
@@ -116,6 +117,9 @@ optional_policy(`
     gnome_cache_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
     gnome_config_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
     gnome_data_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
+    gnome_cache_filetrans(unconfined_t, vrcx_home_t, dir, "VRCX")
+    gnome_config_filetrans(unconfined_t, vrcx_home_t, dir, "VRCX")
+    gnome_data_filetrans(unconfined_t, vrcx_home_t, dir, "VRCX")
 ')
 
 # Only VRChat's downloadable cache and generated UGC image directories are writable.

@@ -27,6 +27,6 @@ dotnet build Dotnet/VRCX-Electron.csproj -c Release -p:Platform=x64 --runtime li
 node build-scripts/download-dotnet-runtime.js --arch=x64
 node build-scripts/patch-package-version.js
 touch .no-updater
-./node_modules/.bin/electron-builder --config "$script_dir/electron-builder.config.cjs" --linux deb rpm --x64 --publish never
+node "$script_dir/package-electron.cjs"
 
 mv build/*.deb build/*.rpm "$output_dir"/

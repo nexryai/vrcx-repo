@@ -1,0 +1,119 @@
+version: 1
+command: /opt/VRCX/VRCX
+args: [--ozone-platform=auto]
+environment-paths:
+  TMPDIR: ${XDG_CACHE_HOME}/VRCX/tmp
+filesystem:
+  - path: /opt/VRCX
+    access: [read]
+  - path: /opt/VRCX/VRCX
+    access: [execute]
+  - path: /opt/VRCX/chrome_crashpad_handler
+    access: [execute]
+  - path: /opt/VRCX/resources/dotnet-runtime/dotnet
+    access: [execute]
+  - path: /usr/lib
+    access: [read, execute]
+  - path: /usr/lib64
+    access: [read, execute]
+    missing: skip
+    follow-symlinks: true
+  - path: /usr/share
+    access: [read]
+  - path: /etc/fonts
+    access: [read]
+  - path: /etc/ssl/certs
+    access: [read]
+  - path: /etc/pki
+    access: [read]
+    missing: skip
+  - path: /etc/ld.so.cache
+    access: [read]
+    missing: skip
+  - path: /etc/ld.so.conf
+    access: [read]
+    missing: skip
+  - path: /etc/localtime
+    access: [read]
+    follow-symlinks: true
+    missing: skip
+  - path: /etc/resolv.conf
+    access: [read]
+    follow-symlinks: true
+  - path: /etc/hosts
+    access: [read]
+  - path: /etc/nsswitch.conf
+    access: [read]
+  - path: /etc/passwd
+    access: [read]
+  - path: /etc/group
+    access: [read]
+  - path: /etc/machine-id
+    access: [read]
+    missing: skip
+  - path: /etc/xdg
+    access: [read]
+    missing: skip
+  - path: /usr/bin/sh
+    access: [read, execute]
+    follow-symlinks: true
+  - path: /usr/bin/which
+    access: [read, execute]
+    follow-symlinks: true
+    missing: skip
+  - path: /usr/bin/xdg-open
+    access: [read, execute]
+    missing: skip
+  - path: /usr/bin/gio
+    access: [read, execute]
+    missing: skip
+
+  # Kernel bookkeeping and device access for Electron, .NET and Wayland.
+  - path: /proc
+    access: [read]
+  - path: /sys
+    access: [read]
+  - path: /dev/null
+    access: [read-write]
+  - path: /dev/zero
+    access: [read-write]
+  - path: /dev/urandom
+    access: [read]
+  - path: /dev/dri
+    access: [read, write-file, device-ioctl]
+    missing: skip
+  - path: /dev/shm
+    access: [read-write]
+  - path: ${XDG_CONFIG_HOME}/VRCX
+    access: [read-write]
+    missing: create-directory
+  - path: ${XDG_CACHE_HOME}/VRCX
+    access: [read-write]
+    missing: create-directory
+  - path: ${XDG_CACHE_HOME}/VRCX/tmp
+    access: [read-write]
+    missing: create-directory
+  - path: ${XDG_DATA_HOME}/VRCX
+    access: [read-write]
+    missing: create-directory
+  - path: ${XDG_CONFIG_HOME}/openvr
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.local/share/Steam/config/libraryfolders.vdf
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat/Cache-WindowsPlayer
+    access: [read-write]
+    missing: skip
+  - path: ${HOME}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/Pictures/VRChat
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam/config/libraryfolders.vdf
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat
+    access: [read]
+    missing: skip
