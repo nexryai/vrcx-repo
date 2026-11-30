@@ -52,9 +52,9 @@ To let VRCX read existing VRChat logs and detect the Steam library and Proton se
 for steam in "$HOME/.local/share/Steam" \
     "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam" \
     "$HOME/.steam/debian-installation"; do
-  for path in "$steam/config/libraryfolders.vdf" "$steam/config/config.vdf" \
-      "$steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"; do
-    if [ -e "$path" ]; then sudo restorecon -R "$path"; fi
+  logs="$steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"
+  for path in "$steam/config/libraryfolders.vdf" "$steam/config/config.vdf" "$logs" "$logs"/output_log_*.txt; do
+    if [ -e "$path" ]; then sudo restorecon "$path"; fi
   done
 done
 ```

@@ -1,29 +1,36 @@
-diff --git a/Dotnet/LogWatcher.cs b/Dotnet/LogWatcher.cs
-index e8b4991..e49e841 100644
 --- a/Dotnet/LogWatcher.cs
 +++ b/Dotnet/LogWatcher.cs
-@@ -82,10 +82,23 @@ namespace VRCX
-
-         private void ThreadLoop()
+@@ -26,6 +26,8 @@
+         private DirectoryInfo m_LogDirectoryInfo;
+         private List<string[]> m_LogList;
+         private ReaderWriterLockSlim m_LogListLock;
++        private readonly object m_UpdateLock = new();
++        private bool m_LogAccessDenied;
+         private bool m_FirstRun = true;
+         private bool m_ResetLog;
+         private bool threadActive;
+@@ -102,6 +104,24 @@
+         /// </summary>
+         private void Update()
          {
-+            bool logAccessDenied = false;
-             while (m_Thread != null)
-             {
-                 if (threadActive)
--                    Update();
++            lock (m_UpdateLock)
++            {
++                try
 +                {
-+                    try
-+                    {
-+                        Update();
-+                        logAccessDenied = false;
-+                    }
-+                    catch (UnauthorizedAccessException ex)
-+                    {
-+                        if (!logAccessDenied)
-+                            logger.Warn(ex, "Cannot read VRChat logs. The log watcher will retry.");
-+                        logAccessDenied = true;
-+                    }
++                    UpdateLogs();
++                    m_LogAccessDenied = false;
 +                }
-
-                 try
-                 {
++                catch (UnauthorizedAccessException ex)
++                {
++                    if (!m_LogAccessDenied)
++                        logger.Warn(ex, "Cannot read VRChat logs. The log watcher will retry.");
++                    m_LogAccessDenied = true;
++                }
++            }
++        }
++
++        private void UpdateLogs()
++        {
+             if (m_ResetLog)
+             {
+                 m_FirstRun = true;
