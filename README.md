@@ -54,4 +54,4 @@ VRChat のログを読み込むには、Steam のライブラリ設定ファイ�
 
 アプリ一覧から **VRCX** を起動するか、端末で `vrcx` を実行し、VRChat アカウントでログインします。Wayland セッションではネイティブ Wayland で起動します。
 
-サンドボックスで許可するファイルは、VRCX のデータと所定の VRChat 関連パスに限られます。独自のフォルダーを使う場合は、そのパスに限ったローカルポリシーが必要です。Landguard の設定は `/etc/landguard/rules.d/app.vrcx.yaml` にあります。AppArmor の追加ルールは `/etc/apparmor.d/local/opt.VRCX.VRCX` に配置できます。
+サンドボックスで許可するファイルは、VRCX のデータと所定の VRChat 関連パスに限られます。独自のフォルダーを使う場合は、そのパスに限ったローカルポリシーが必要です。Landguard の設定は、VRCX と一緒にインストールされる `vrcx-landguard` パッケージの `/etc/landguard/rules.d/app.vrcx.yaml` にあります。AppArmor の追加ルールは `/etc/apparmor.d/local/opt.VRCX.VRCX` に配置できます。

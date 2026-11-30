@@ -30,3 +30,4 @@ touch .no-updater
 node "$script_dir/package-electron.cjs"
 
 mv build/*.deb build/*.rpm "$output_dir"/
+bash "$script_dir/build-landguard.sh" "$output_dir"

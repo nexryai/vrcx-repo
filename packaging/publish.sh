@@ -20,23 +20,29 @@ if [[ ! $fingerprint =~ ^[0-9A-F]{40}$ ]]; then
     exit 1
 fi
 
-debs=("$packages_dir"/*.deb)
+app_debs=("$packages_dir"/vrcx-*-amd64.deb)
+landguard_debs=("$packages_dir"/vrcx-landguard_*_all.deb)
 app_rpms=("$packages_dir"/vrcx-*-x86_64.rpm)
 policy_rpms=("$packages_dir"/vrcx-selinux-*.noarch.rpm)
-for package_list in debs app_rpms policy_rpms; do
+landguard_rpms=("$packages_dir"/vrcx-landguard-*.noarch.rpm)
+for package_list in app_debs landguard_debs app_rpms policy_rpms landguard_rpms; do
     declare -n packages="$package_list"
     if [[ ${#packages[@]} != 1 || ! -f ${packages[0]} ]]; then
         echo "Expected one package for $package_list." >&2
         exit 1
     fi
 done
-[[ $(dpkg-deb -f "${debs[0]}" Package Architecture) == $'Package: vrcx\nArchitecture: amd64' ]]
+[[ $(dpkg-deb -f "${app_debs[0]}" Package Architecture) == $'Package: vrcx\nArchitecture: amd64' ]]
+[[ $(dpkg-deb -f "${landguard_debs[0]}" Package Architecture) == $'Package: vrcx-landguard\nArchitecture: all' ]]
+[[ $(dpkg-deb -f "${app_debs[0]}" Version) == "$(dpkg-deb -f "${landguard_debs[0]}" Version)" ]]
 [[ $(rpm -qp --qf '%{NAME} %{ARCH}' "${app_rpms[0]}") == 'vrcx x86_64' ]]
 [[ $(rpm -qp --qf '%{NAME} %{ARCH}' "${policy_rpms[0]}") == 'vrcx-selinux noarch' ]]
+[[ $(rpm -qp --qf '%{NAME} %{ARCH}' "${landguard_rpms[0]}") == 'vrcx-landguard noarch' ]]
 [[ $(rpm -qp --qf '%{VERSION}-%{RELEASE}' "${app_rpms[0]}") == "$(rpm -qp --qf '%{VERSION}-%{RELEASE}' "${policy_rpms[0]}")" ]]
+[[ $(rpm -qp --qf '%{VERSION}-%{RELEASE}' "${app_rpms[0]}") == "$(rpm -qp --qf '%{VERSION}-%{RELEASE}' "${landguard_rpms[0]}")" ]]
 
 mkdir -p "$site_dir/apt/pool/main/v/vrcx" "$site_dir/apt/dists/stable/main/binary-amd64" "$site_dir/rpm"
-cp "${debs[0]}" "$site_dir/apt/pool/main/v/vrcx/"
+cp "${app_debs[0]}" "${landguard_debs[0]}" "$site_dir/apt/pool/main/v/vrcx/"
 gpg --batch --armor --export "$fingerprint" > "$site_dir/vrcx-archive-key.asc"
 
 (
@@ -59,7 +65,7 @@ gpg --batch --armor --export "$fingerprint" > "$site_dir/vrcx-archive-key.asc"
 
 mkdir "$GNUPGHOME/rpmdb"
 rpmkeys --dbpath "$GNUPGHOME/rpmdb" --import "$site_dir/vrcx-archive-key.asc"
-for package in "${app_rpms[0]}" "${policy_rpms[0]}"; do
+for package in "${app_rpms[0]}" "${policy_rpms[0]}" "${landguard_rpms[0]}"; do
     rpm_file="$site_dir/rpm/${package##*/}"
     cp "$package" "$rpm_file"
     rpmsign --define "_gpg_name $fingerprint" --define '__gpg /usr/bin/gpg' --addsign "$rpm_file"
