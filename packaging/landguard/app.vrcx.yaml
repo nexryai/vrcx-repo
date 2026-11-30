@@ -1,7 +1,8 @@
 version: 1
 command: /opt/VRCX/VRCX
-args: [--ozone-platform=auto]
+args: [--disable-setuid-sandbox]
 environment-paths:
+  MESA_SHADER_CACHE_DIR: ${XDG_CACHE_HOME}/VRCX
   TMPDIR: ${XDG_CACHE_HOME}/VRCX/tmp
 filesystem:
   - path: /opt/VRCX
@@ -51,6 +52,9 @@ filesystem:
   - path: /etc/machine-id
     access: [read]
     missing: skip
+  - path: /etc/gtk-3.0
+    access: [read]
+    missing: skip
   - path: /etc/xdg
     access: [read]
     missing: skip
@@ -69,8 +73,9 @@ filesystem:
     missing: skip
 
   # Kernel bookkeeping and device access for Electron, .NET and Wayland.
+  # Chromium writes its child processes’ user namespace ID mappings under /proc.
   - path: /proc
-    access: [read]
+    access: [read, write-file]
   - path: /sys
     access: [read]
   - path: /dev/null

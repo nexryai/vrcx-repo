@@ -6,6 +6,8 @@
   include if exists <abstractions/mesa>
   include if exists <abstractions/audio>
 
+  # Chromium uses these capabilities inside its own user namespace.
+  capability setgid setuid sys_admin sys_chroot,
   network inet stream,
   network inet6 stream,
   network inet dgram,

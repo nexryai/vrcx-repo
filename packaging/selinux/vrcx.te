@@ -26,6 +26,7 @@ files_tmpfs_file(vrcx_shm_t)
 
 # Electron, V8 and .NET use their own processes, shared memory and JIT mappings.
 allow vrcx_t self:process { execmem fork getcap getpgid getrlimit getsched ptrace setpgid setrlimit setsched signal_perms };
+allow vrcx_t self:file { getattr open read write };
 allow vrcx_t self:fifo_file rw_fifo_file_perms;
 allow vrcx_t self:unix_stream_socket create_stream_socket_perms;
 allow vrcx_t self:unix_dgram_socket create_socket_perms;
