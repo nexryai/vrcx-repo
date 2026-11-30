@@ -63,13 +63,16 @@ jobs:
           path: ${{ runner.temp }}/packages
       - name: Sign packages and generate repository metadata
         env:
-          # Set this environment secret to a dedicated ASCII-armored, unencrypted
+          # Set this environment secret to a dedicated ASCII-armored
           # OpenPGP private signing key. Keep the same key for subsequent releases.
           REPOSITORY_GPG_KEY: ${{ secrets.REPOSITORY_GPG_KEY }}
+          # Set this secret when the signing key is passphrase-protected.
+          REPOSITORY_GPG_PASSPHRASE: ${{ secrets.REPOSITORY_GPG_PASSPHRASE }}
         run: |
           docker build --target repository --tag vrcx-repository packaging
           mkdir -p "$RUNNER_TEMP/site"
           docker run --rm --network none --env REPOSITORY_GPG_KEY \
+            --env REPOSITORY_GPG_PASSPHRASE \
             --volume "$PWD/packaging:/packaging:ro" --volume "$RUNNER_TEMP/packages:/packages:ro" \
             --volume "$RUNNER_TEMP/site:/site" vrcx-repository \
             bash /packaging/publish.sh /packages /site
