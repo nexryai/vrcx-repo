@@ -1,4 +1,4 @@
-policy_module(vrcx, 1.0.1)
+policy_module(vrcx, 1.0.2)
 
 gen_require(`
     type fs_t, unconfined_t, user_home_t, user_tmp_t;
@@ -39,6 +39,8 @@ allow vrcx_t self:cap_userns { setgid setuid sys_admin sys_chroot };
 allow vrcx_t unconfined_t:fd use;
 allow unconfined_t vrcx_t:process { getattr signal sigkill sigstop signull };
 exec_files_pattern(vrcx_t, vrcx_app_t, vrcx_app_t)
+# The .NET host enumerates the installed host/fxr version directories.
+list_dirs_pattern(vrcx_t, vrcx_app_t, vrcx_app_t)
 read_files_pattern(vrcx_t, vrcx_app_t, vrcx_app_t)
 read_lnk_files_pattern(vrcx_t, vrcx_app_t, vrcx_app_t)
 allow vrcx_t vrcx_app_t:file map;
@@ -53,7 +55,10 @@ miscfiles_read_fonts(vrcx_t)
 auth_use_nsswitch(vrcx_t)
 kernel_read_system_state(vrcx_t)
 allow vrcx_t fs_t:filesystem getattr;
+fs_getattr_tmpfs(vrcx_t)
+fs_getattr_cgroup(vrcx_t)
 kernel_read_kernel_sysctls(vrcx_t)
+kernel_read_fs_sysctls(vrcx_t)
 dev_read_sysfs(vrcx_t)
 dev_read_urand(vrcx_t)
 dev_rw_dri(vrcx_t)
@@ -75,6 +80,8 @@ corenet_udp_bind_all_unreserved_ports(vrcx_t)
 # the inherited compositor descriptors and graphical device access separate.
 userdom_stream_connect(vrcx_t)
 allow vrcx_t user_tmp_t:sock_file { getattr read write };
+# wlroots sends the DMA-BUF format table as a shared-memory descriptor.
+allow vrcx_t user_tmp_t:file map;
 userdom_use_inherited_user_ptys(vrcx_t)
 optional_policy(`
     dbus_system_bus_client(vrcx_t)
