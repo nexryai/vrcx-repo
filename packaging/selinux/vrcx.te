@@ -1,7 +1,7 @@
-policy_module(vrcx, 1.0.0)
+policy_module(vrcx, 1.0.1)
 
 gen_require(`
-    type unconfined_t, user_home_t, user_tmp_t;
+    type fs_t, unconfined_t, user_home_t, user_tmp_t;
     role unconfined_r;
 ')
 
@@ -25,7 +25,8 @@ type vrcx_shm_t;
 files_tmpfs_file(vrcx_shm_t)
 
 # Electron, V8 and .NET use their own processes, shared memory and JIT mappings.
-allow vrcx_t self:process { execmem fork getcap getpgid getrlimit getsched ptrace setpgid setrlimit setsched signal_perms };
+# Chromium must drop its capabilities while testing the user namespace sandbox.
+allow vrcx_t self:process { execmem fork getcap getpgid getrlimit getsched ptrace setcap setpgid setrlimit setsched signal_perms };
 allow vrcx_t self:file { getattr open read write };
 allow vrcx_t self:fifo_file rw_fifo_file_perms;
 allow vrcx_t self:unix_stream_socket create_stream_socket_perms;
@@ -51,6 +52,7 @@ miscfiles_read_generic_certs(vrcx_t)
 miscfiles_read_fonts(vrcx_t)
 auth_use_nsswitch(vrcx_t)
 kernel_read_system_state(vrcx_t)
+allow vrcx_t fs_t:filesystem getattr;
 kernel_read_kernel_sysctls(vrcx_t)
 dev_read_sysfs(vrcx_t)
 dev_read_urand(vrcx_t)
