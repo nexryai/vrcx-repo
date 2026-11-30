@@ -35,6 +35,7 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
+        fpm: ['--rpm-rpmbuild-define=_build_id_links none'],
         depends: [
             'alsa-lib',
             'at-spi2-core',
