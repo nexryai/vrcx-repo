@@ -1,5 +1,6 @@
 const { resolve } = require('node:path');
 const upstream = require(resolve('electron-builder.config.js'));
+const launcher = `${resolve(__dirname, 'vrcx')}=/usr/bin/vrcx`;
 
 module.exports = {
     ...upstream,
@@ -9,16 +10,28 @@ module.exports = {
     ],
     linux: {
         ...upstream.linux,
+        executableArgs: ['--ozone-platform=auto'],
         artifactName: '${name}-${version}-${arch}.${ext}'
     },
     deb: {
         packageCategory: 'utils',
+        afterInstall: resolve(__dirname, 'apparmor/postinst'),
+        afterRemove: resolve(__dirname, 'apparmor/postrm'),
+        fpm: [
+            launcher,
+            `${resolve(__dirname, 'apparmor/vrcx.rules')}=/usr/share/vrcx/apparmor.rules`,
+            `${resolve(__dirname, 'apparmor/render-profile')}=/usr/share/vrcx/render-apparmor-profile`
+        ],
         depends: [
+            'apparmor',
+            'libwayland-client0',
             'libasound2 | libasound2t64',
             'libatk-bridge2.0-0 | libatk-bridge2.0-0t64',
             'libatk1.0-0 | libatk1.0-0t64',
             'libcups2 | libcups2t64',
             'libdrm2',
+            'libegl1',
+            'libgl1',
             'libgbm1',
             'libgtk-3-0 | libgtk-3-0t64',
             'libicu72 | libicu74 | libicu76',
@@ -35,18 +48,21 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: ['--rpm-rpmbuild-define=_build_id_links none'],
+        fpm: [launcher, '--rpm-rpmbuild-define=_build_id_links none'],
         depends: [
             'alsa-lib',
             'at-spi2-core',
             'cups-libs',
             'gtk3',
             'libdrm',
+            'libglvnd-egl',
+            'libglvnd-glx',
             'libicu',
             'libnotify',
             'libX11-xcb',
             'libXScrnSaver',
             'libxkbcommon',
+            'libwayland-client',
             'mesa-libgbm',
             'nss',
             'openssl-libs',

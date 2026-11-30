@@ -9,6 +9,9 @@ mkdir -p "$output_dir"
 output_dir=$(realpath "$output_dir")
 script_dir=$(realpath "$(dirname "$0")")
 
+sh "$script_dir/apparmor/render-profile" "$script_dir/apparmor/vrcx.rules" 4.0 > "$work_dir/vrcx.profile"
+apparmor_parser --skip-kernel-load --skip-read-cache "$work_dir/vrcx.profile"
+
 release_tag=$(node "$script_dir/latest-release.cjs")
 release_ref="refs/tags/$release_tag"
 git check-ref-format "$release_ref"

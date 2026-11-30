@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+
+update-alternatives --install /usr/bin/VRCX VRCX /opt/VRCX/VRCX 100
+if command -v update-desktop-database >/dev/null; then
+    update-desktop-database /usr/share/applications
+fi
+
+profile=/etc/apparmor.d/opt.VRCX.VRCX
+if command -v apparmor_parser >/dev/null; then
+    # AppArmor 3 on Debian 12 predates user namespace mediation.
+    abi=3.0
+    if [ -r /etc/apparmor.d/abi/4.0 ]; then
+        abi=4.0
+    fi
+
+    tmp_profile=$(mktemp)
+    trap 'rm -f "$tmp_profile"' EXIT
+    sh /usr/share/vrcx/render-apparmor-profile /usr/share/vrcx/apparmor.rules "$abi" > "$tmp_profile"
+    apparmor_parser --skip-kernel-load --skip-read-cache "$tmp_profile"
+    install -m 0644 "$tmp_profile" "$profile"
+    if aa-enabled --quiet && [ -w /sys/kernel/security/apparmor/.replace ] && ! ischroot; then
+        apparmor_parser --replace --write-cache --skip-read-cache "$profile"
+    fi
+fi

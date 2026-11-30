@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    remove|purge)
+        update-alternatives --remove VRCX /opt/VRCX/VRCX
+        profile=/etc/apparmor.d/opt.VRCX.VRCX
+        if [ -f "$profile" ]; then
+            if command -v aa-enabled >/dev/null && aa-enabled --quiet && [ -w /sys/kernel/security/apparmor/.remove ] && ! ischroot; then
+                apparmor_parser --remove "$profile"
+            fi
+            rm -f "$profile"
+        fi
+        ;;
+esac

@@ -1,0 +1,71 @@
+  include <abstractions/base>
+  include <abstractions/nameservice>
+  include <abstractions/ssl_certs>
+  include <abstractions/fonts>
+  include if exists <abstractions/wayland>
+  include if exists <abstractions/mesa>
+  include if exists <abstractions/audio>
+
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+  network netlink raw,
+  unix (create, bind, listen, accept, send, receive, getopt, setopt, shutdown, getattr, setattr) type=stream,
+  unix (connect, send, receive) type=stream peer=(label=vrcx),
+  unix (connect, send, receive) type=stream peer=(addr="@*org.chromium*"),
+  signal (send, receive) peer=vrcx,
+  signal (receive) peer=unconfined,
+  ptrace (read, readby, trace, tracedby) peer=vrcx,
+
+  # Electron, the bundled .NET runtime, OpenVR, and the crash handler.
+  /opt/VRCX/ r,
+  /opt/VRCX/** mr,
+  /opt/VRCX/{VRCX,chrome_crashpad_handler,resources/dotnet-runtime/dotnet} ix,
+  /usr/bin/{which,gdbus,gio,xdg-open,sh,dash} rix,
+  /etc/{xdg,glvnd,vulkan,gtk-3.0}/** r,
+  /usr/share/{applications,glib-2.0,gtk-3.0,icons,themes,vulkan,glvnd,xdg-desktop-portal}/** r,
+  owner /tmp/.org.chromium.*{,/**} rwk,
+  owner /tmp/.com.google.Chrome.*{,/**} rwk,
+  owner /dev/shm/{.org.chromium.*,wayland-shared-*,vrcx_overlay} rw,
+  owner @{PROC}/@{pid}/{auxv,cmdline,comm,stat,status} r,
+  owner @{PROC}/@{pid}/task/{,**} r,
+  owner @{PROC}/@{pid}/{uid_map,gid_map,setgroups} rw,
+  @{PROC}/sys/{kernel,vm,net}/** r,
+  @{PROC}/{cpuinfo,meminfo,stat,zoneinfo} r,
+  /sys/devices/system/cpu/** r,
+  /dev/dri/renderD[0-9]* rw,
+  /dev/dri/ r,
+
+  # Wayland, portals, notifications, accessibility, and Discord Rich Presence.
+  owner /run/user/[0-9]*/wayland-* rw,
+  owner /run/user/[0-9]*/{bus,at-spi/bus*,pipewire-*,discord-ipc-[0-9],app/com.discordapp.Discord/discord-ipc-[0-9]} rw,
+  owner /tmp/discord-ipc-[0-9] rw,
+  owner /run/user/[0-9]*/doc/ r,
+  owner /run/user/[0-9]*/doc/** rw,
+  dbus (send) bus=session path=/org/freedesktop/DBus interface=org.freedesktop.DBus member="{Hello,AddMatch,RemoveMatch,GetNameOwner,GetConnectionUnixProcessID,RequestName,ReleaseName,ListNames,NameHasOwner,StartServiceByName}",
+  dbus (receive) bus=session path=/org/freedesktop/DBus interface=org.freedesktop.DBus peer=(name=org.freedesktop.DBus),
+  dbus (send, receive) bus=session peer=(name="{org.freedesktop.portal.Desktop,org.freedesktop.portal.Documents,org.freedesktop.Notifications,org.freedesktop.FileManager1,org.freedesktop.secrets,org.kde.StatusNotifierWatcher,org.a11y.Bus}"),
+  dbus (send, receive) bus=session interface="{org.kde.StatusNotifierItem,com.canonical.dbusmenu}",
+
+  # Application state and settings; no generic access to the user's files.
+  owner @{HOME}/ r,
+  owner @{HOME}/{.config,.cache,.local,.local/share}/ r,
+  owner @{HOME}/{.config,.cache,.local/share}/VRCX{,/,/**} rwk,
+  owner @{HOME}/.local/share/vrcx/drive_c/users/*/AppData/Roaming/VRCX/{,**} r,
+  owner @{HOME}/.config/{OpenVR,openvr}/** r,
+  owner @{HOME}/.config/autostart/{VRCX,vrcx}.desktop rw,
+
+  # Steam library discovery, VRChat logs, cache, pictures, and screenshots.
+  @{HOME}/{.local/share/Steam,.steam/{steam,root,debian-installation},.var/app/com.valvesoftware.Steam/.local/share/Steam}/config/libraryfolders.vdf r,
+  /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat/{,**} r,
+  owner /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat/Cache-WindowsPlayer{,/,/**} rwk,
+  /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/Local/Temp/VRChat/VRChat/Crashes/{,**} r,
+  /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/Pictures/VRChat/{,**} r,
+  owner /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/Pictures/VRChat/{Prints,Stickers,Emoji}{,/,/**} rwk,
+  /**/steamapps/common/VRChat/{,launch.exe} r,
+  /**/Steam/userdata/{,*/760/remote/438100/screenshots/,*/760/remote/438100/screenshots/**} r,
+  /**/steamapps/common/SteamVR/{bin/linux64,drivers/*/bin/linux64}/** mr,
+  owner /tmp/{SteamVR*,vrserver*,openvr*}{,/**} rw,
+
+  include if exists <local/opt.VRCX.VRCX>

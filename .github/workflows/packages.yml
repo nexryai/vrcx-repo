@@ -29,6 +29,12 @@ jobs:
           docker run --rm --volume "$PWD/packaging:/packaging:ro" \
             --volume "$RUNNER_TEMP/packages:/packages" vrcx-build \
             bash /packaging/build.sh /packages
+      - name: Build SELinux policy RPM in Docker
+        run: |
+          docker build --target selinux --tag vrcx-selinux packaging
+          docker run --rm --network none --volume "$PWD/packaging:/packaging:ro" \
+            --volume "$RUNNER_TEMP/packages:/packages" vrcx-selinux \
+            bash /packaging/build-selinux.sh /packages
       - uses: actions/upload-artifact@v7
         with:
           name: linux-x86_64

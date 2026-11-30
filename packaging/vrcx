@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+for arg do
+    case "$arg" in
+        --ozone-platform|--ozone-platform=*) exec /opt/VRCX/VRCX "$@" ;;
+    esac
+done
+
+if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
+    set -- --ozone-platform=wayland "$@"
+fi
+exec /opt/VRCX/VRCX "$@"

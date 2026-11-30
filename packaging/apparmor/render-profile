@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+rules=${1:?AppArmor rules required}
+abi=${2:?AppArmor ABI required}
+printf 'abi <abi/%s>,\n' "$abi"
+printf 'include <tunables/global>\n\nprofile vrcx /opt/VRCX/VRCX flags=(mediate_deleted) {\n'
+if [ "$abi" = 4.0 ]; then
+    printf '  userns,\n'
+fi
+cat "$rules"
+printf '}\n'
