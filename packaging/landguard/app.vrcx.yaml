@@ -45,6 +45,7 @@ filesystem:
     access: [read]
   - path: /etc/nsswitch.conf
     access: [read]
+    follow-symlinks: true
   - path: /etc/passwd
     access: [read]
   - path: /etc/group
