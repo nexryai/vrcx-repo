@@ -23,7 +23,7 @@ To update, run `sudo apt update && sudo apt install --only-upgrade vrcx`. To uni
 
 ## Fedora (DNF)
 
-On Fedora 44, add the package repository and install VRCX and its SELinux policy. Accept the signing key when DNF prompts you to import it.
+On Fedora 44 or 45, add the package repository and install VRCX and its SELinux policy. Accept the signing key when DNF prompts you to import it.
 
 ```sh
 sudo tee /etc/yum.repos.d/vrcx.repo >/dev/null <<'EOF_REPO'
@@ -46,7 +46,18 @@ for dir in "$HOME/.config/VRCX" "$HOME/.cache/VRCX" "$HOME/.local/share/VRCX"; d
 done
 ```
 
-To let VRCX read VRChat logs, run `sudo restorecon -R` on Steam's `config/libraryfolders.vdf` file and the `steamapps/compatdata/438100` directory used by VRChat. The policy defines file labels for standard Steam library locations in your home directory.
+To let VRCX read existing VRChat logs and detect the Steam library and Proton settings, restore the labels for your Steam installation. Run the following after installing or updating the SELinux policy, or after Steam recreates these paths.
+
+```sh
+for steam in "$HOME/.local/share/Steam" \
+    "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam" \
+    "$HOME/.steam/debian-installation"; do
+  for path in "$steam/config/libraryfolders.vdf" "$steam/config/config.vdf" \
+      "$steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"; do
+    if [ -e "$path" ]; then sudo restorecon -R "$path"; fi
+  done
+done
+```
 
 To update, run `sudo dnf upgrade --refresh vrcx vrcx-selinux`. To uninstall, run `sudo dnf remove vrcx vrcx-selinux`.
 

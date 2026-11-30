@@ -117,6 +117,9 @@ filesystem:
   - path: ${HOME}/.local/share/Steam/config/libraryfolders.vdf
     access: [read]
     missing: skip
+  - path: ${HOME}/.local/share/Steam/config/config.vdf
+    access: [read]
+    missing: skip
   - path: ${HOME}/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat
     access: [read]
     missing: skip
@@ -129,6 +132,18 @@ filesystem:
   - path: ${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam/config/libraryfolders.vdf
     access: [read]
     missing: skip
+  - path: ${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam/config/config.vdf
+    access: [read]
+    missing: skip
   - path: ${HOME}/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.steam/debian-installation/config/libraryfolders.vdf
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.steam/debian-installation/config/config.vdf
+    access: [read]
+    missing: skip
+  - path: ${HOME}/.steam/debian-installation/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat
     access: [read]
     missing: skip

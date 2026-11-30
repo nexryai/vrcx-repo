@@ -60,7 +60,7 @@
   owner @{HOME}/.config/autostart/{VRCX,vrcx}.desktop rw,
 
   # Steam library discovery, VRChat logs, cache, pictures, and screenshots.
-  @{HOME}/{.local/share/Steam,.steam/{steam,root,debian-installation},.var/app/com.valvesoftware.Steam/.local/share/Steam}/config/libraryfolders.vdf r,
+  @{HOME}/{.local/share/Steam,.steam/{steam,root,debian-installation},.var/app/com.valvesoftware.Steam/.local/share/Steam}/config/{config,libraryfolders}.vdf r,
   /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat/{,**} r,
   owner /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat/Cache-WindowsPlayer{,/,/**} rwk,
   /**/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/Local/Temp/VRChat/VRChat/Crashes/{,**} r,

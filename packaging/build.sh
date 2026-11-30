@@ -21,6 +21,12 @@ git fetch --quiet --depth 1 https://github.com/vrcx-team/VRCX.git "$release_ref"
 git checkout --quiet --detach FETCH_HEAD
 printf 'Building %s at %s\n' "$release_tag" "$(git rev-parse HEAD)"
 
+# A denied VRChat log must not abort Electron while its labels are being fixed.
+log_watcher_patch="$script_dir/log-watcher-access.patch"
+if ! git apply --reverse --check "$log_watcher_patch" 2>/dev/null; then
+    git apply "$log_watcher_patch"
+fi
+
 npm ci
 npm run prod
 dotnet build Dotnet/VRCX-Electron.csproj -c Release -p:Platform=x64 --runtime linux-x64

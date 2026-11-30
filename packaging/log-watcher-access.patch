@@ -1,0 +1,29 @@
+diff --git a/Dotnet/LogWatcher.cs b/Dotnet/LogWatcher.cs
+index e8b4991..e49e841 100644
+--- a/Dotnet/LogWatcher.cs
++++ b/Dotnet/LogWatcher.cs
+@@ -82,10 +82,23 @@ namespace VRCX
+
+         private void ThreadLoop()
+         {
++            bool logAccessDenied = false;
+             while (m_Thread != null)
+             {
+                 if (threadActive)
+-                    Update();
++                {
++                    try
++                    {
++                        Update();
++                        logAccessDenied = false;
++                    }
++                    catch (UnauthorizedAccessException ex)
++                    {
++                        if (!logAccessDenied)
++                            logger.Warn(ex, "Cannot read VRChat logs. The log watcher will retry.");
++                        logAccessDenied = true;
++                    }
++                }
+
+                 try
+                 {
