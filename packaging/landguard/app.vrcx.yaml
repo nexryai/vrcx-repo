@@ -56,6 +56,15 @@ filesystem:
   - path: /etc/gtk-3.0
     access: [read]
     missing: skip
+  - path: /etc/dconf
+    access: [read]
+    missing: skip
+  - path: ${XDG_CONFIG_HOME}/dconf
+    access: [read]
+    missing: skip
+  - path: ${XDG_RUNTIME_DIR}/dconf
+    access: [read-write]
+    missing: skip
   - path: /etc/xdg
     access: [read]
     missing: skip

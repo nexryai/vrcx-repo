@@ -17,7 +17,7 @@ module.exports = {
         afterInstall: resolve(__dirname, 'apparmor/postinst'),
         afterRemove: resolve(__dirname, 'apparmor/postrm'),
         fpm: [
-            '--iteration=3', launcher,
+            '--iteration=6', launcher,
             `${resolve(__dirname, 'apparmor/vrcx.rules')}=/usr/share/vrcx/apparmor.rules`,
             `${resolve(__dirname, 'apparmor/render-profile')}=/usr/share/vrcx/render-apparmor-profile`
         ],
@@ -48,7 +48,7 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: ['--iteration=5', '--rpm-rpmbuild-define=_build_id_links none', launcher],
+        fpm: ['--iteration=6', '--rpm-rpmbuild-define=_build_id_links none', launcher],
         depends: [
             'alsa-lib',
             'vrcx-landguard',

@@ -2,6 +2,7 @@
   include <abstractions/nameservice>
   include <abstractions/ssl_certs>
   include <abstractions/fonts>
+  include if exists <abstractions/dconf>
   include if exists <abstractions/wayland>
   include if exists <abstractions/mesa>
   include if exists <abstractions/audio>

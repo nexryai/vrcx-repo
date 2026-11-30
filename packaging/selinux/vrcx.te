@@ -1,7 +1,7 @@
-policy_module(vrcx, 1.0.2)
+policy_module(vrcx, 1.0.3)
 
 gen_require(`
-    type fs_t, unconfined_t, user_home_t, user_tmp_t;
+    type fs_t, tmpfs_t, unconfined_t, user_home_dir_t, user_home_t, user_tmp_t;
     role unconfined_r;
 ')
 
@@ -26,7 +26,7 @@ files_tmpfs_file(vrcx_shm_t)
 
 # Electron, V8 and .NET use their own processes, shared memory and JIT mappings.
 # Chromium must drop its capabilities while testing the user namespace sandbox.
-allow vrcx_t self:process { execmem fork getcap getpgid getrlimit getsched ptrace setcap setpgid setrlimit setsched signal_perms };
+allow vrcx_t self:process { execmem fork getcap getpgid getrlimit getsched getsession ptrace setcap setpgid setrlimit setsched signal_perms };
 allow vrcx_t self:file { getattr open read write };
 allow vrcx_t self:fifo_file rw_fifo_file_perms;
 allow vrcx_t self:unix_stream_socket create_stream_socket_perms;
@@ -86,6 +86,8 @@ userdom_use_inherited_user_ptys(vrcx_t)
 optional_policy(`
     dbus_system_bus_client(vrcx_t)
     dbus_session_bus_client(vrcx_t)
+    gen_require(`type session_dbusd_tmp_t;')
+    allow vrcx_t session_dbusd_tmp_t:sock_file write;
 ')
 optional_policy(`
     xserver_stream_connect_xdm(vrcx_t)
@@ -94,6 +96,8 @@ optional_policy(`
 
 # Only the named VRCX directories and read-only game data are app files.
 userdom_search_user_home_dirs(vrcx_t)
+# .NET probes the home directory with access(R_OK) before returning UserProfile.
+allow vrcx_t user_home_dir_t:dir read;
 allow vrcx_t user_home_t:dir { getattr search };
 manage_dirs_pattern(vrcx_t, vrcx_home_t, vrcx_home_t)
 manage_files_pattern(vrcx_t, vrcx_home_t, vrcx_home_t)
@@ -115,8 +119,10 @@ files_tmp_filetrans(vrcx_t, vrcx_tmp_t, { dir file sock_file })
 userdom_user_tmp_filetrans(vrcx_t, vrcx_tmp_t, { dir file sock_file })
 allow vrcx_t vrcx_tmp_t:file map;
 manage_files_pattern(vrcx_t, vrcx_shm_t, vrcx_shm_t)
-fs_tmpfs_filetrans(vrcx_t, vrcx_shm_t, file, "vrcx_overlay")
-allow vrcx_t vrcx_shm_t:file map;
+fs_tmpfs_filetrans(vrcx_t, vrcx_shm_t, file)
+allow vrcx_t tmpfs_t:dir remove_name;
+# .NET maps its JIT memfds with execute permission.
+allow vrcx_t vrcx_shm_t:file { execute map };
 
 optional_policy(`
     gen_require(`
@@ -124,6 +130,8 @@ optional_policy(`
     ')
 
     allow vrcx_t { cache_home_t config_home_t data_home_t }:dir { getattr search };
+    # Landguard limits reads to the user dconf database and writes to its runtime directory.
+    allow vrcx_t config_home_t:file { getattr lock map open read write };
     gnome_cache_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
     gnome_config_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
     gnome_data_filetrans(vrcx_t, vrcx_home_t, dir, "VRCX")
