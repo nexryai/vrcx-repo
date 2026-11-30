@@ -1,4 +1,4 @@
-policy_module(vrcx, 1.0.5)
+policy_module(vrcx, 1.0.6)
 
 gen_require(`
     type fs_t, tmpfs_t, unconfined_t, user_home_dir_t, user_home_t, user_tmp_t;

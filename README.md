@@ -46,14 +46,14 @@ for dir in "$HOME/.config/VRCX" "$HOME/.cache/VRCX" "$HOME/.local/share/VRCX"; d
 done
 ```
 
-To let VRCX read existing VRChat logs and detect the Steam library and Proton settings, restore the labels for your Steam installation. Run the following after installing or updating the SELinux policy, or after Steam recreates these paths.
+To let VRCX read existing VRChat logs and detect the Steam library and Proton settings, restore the labels for your Steam installation. VRCX reads the VRChat section of Proton's `user.reg` for preferences and backups. Run the following after installing or updating the SELinux policy, or after Steam recreates these paths.
 
 ```sh
 for steam in "$HOME/.local/share/Steam" \
     "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam" \
     "$HOME/.steam/debian-installation"; do
   logs="$steam/steamapps/compatdata/438100/pfx/drive_c/users/steamuser/AppData/LocalLow/VRChat/VRChat"
-  for path in "$steam/config/libraryfolders.vdf" "$steam/config/config.vdf" "$logs" "$logs"/output_log_*.txt; do
+  for path in "$steam/config/libraryfolders.vdf" "$steam/config/config.vdf" "$steam/steamapps/compatdata/438100/pfx/user.reg" "$logs" "$logs"/output_log_*.txt; do
     if [ -e "$path" ]; then sudo restorecon "$path"; fi
   done
 done

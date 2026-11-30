@@ -22,10 +22,12 @@ git checkout --quiet --detach FETCH_HEAD
 printf 'Building %s at %s\n' "$release_tag" "$(git rev-parse HEAD)"
 
 # A denied VRChat log must not abort Electron while its labels are being fixed.
-log_watcher_patch="$script_dir/log-watcher-access.patch"
-if ! git apply --reverse --check "$log_watcher_patch" 2>/dev/null; then
-    git apply "$log_watcher_patch"
-fi
+# Read PlayerPrefs without executing a user-installed Proton tool.
+for patch in log-watcher-access.patch registry-read.patch; do
+    if ! git apply --reverse --check "$script_dir/$patch" 2>/dev/null; then
+        git apply "$script_dir/$patch"
+    fi
+done
 
 npm ci
 npm run prod
