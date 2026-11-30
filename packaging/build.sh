@@ -10,9 +10,12 @@ output_dir=$(realpath "$output_dir")
 script_dir=$(realpath "$(dirname "$0")")
 
 release_tag=$(node "$script_dir/latest-release.cjs")
-git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$release_tag" \
-    https://github.com/vrcx-team/VRCX.git "$work_dir/source"
+release_ref="refs/tags/$release_tag"
+git check-ref-format "$release_ref"
+git init --quiet "$work_dir/source"
 cd "$work_dir/source"
+git fetch --quiet --depth 1 https://github.com/vrcx-team/VRCX.git "$release_ref"
+git checkout --quiet --detach FETCH_HEAD
 printf 'Building %s at %s\n' "$release_tag" "$(git rev-parse HEAD)"
 
 npm ci

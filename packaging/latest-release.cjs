@@ -8,8 +8,8 @@ async function main() {
     }
 
     const release = await response.json();
-    if (release.draft || release.prerelease || !/^v\d+\.\d+\.\d+$/.test(release.tag_name)) {
-        throw new Error('Expected a stable VRCX release with a version tag.');
+    if (release.draft || release.prerelease || typeof release.tag_name !== 'string' || !release.tag_name) {
+        throw new Error('Expected a stable VRCX release with a tag.');
     }
     console.log(release.tag_name);
 }
