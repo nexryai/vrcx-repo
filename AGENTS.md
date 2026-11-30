@@ -1,4 +1,4 @@
-# 作業時のルール
+# Working rules
 
-- 調査、編集、ビルド、テストは Docker コンテナ内で行い、ホストに依存パッケージをインストールしない。
-- 意味のある小さな変更単位で、こまめに `git commit -S` で署名付きコミットを作成する。署名できない場合は原因を確認し、署名なしのコミットで代替しない。
+- Inspect, edit, build, and test inside Docker containers. Keep project dependencies off the host.
+- Make frequent signed commits with `git commit -S`, each covering a small, meaningful change. If signing fails, investigate the cause and resolve it before committing.

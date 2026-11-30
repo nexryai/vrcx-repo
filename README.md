@@ -1,12 +1,12 @@
-# VRCX の Linux パッケージ
+# VRCX Linux packages
 
-VRChat のフレンド管理ツール VRCX の公式安定版を、64 ビット Intel・AMD (x86_64) の Linux にインストールできます。Debian・Ubuntu では APT、Fedora では DNF を使います。
+Install the official stable release of VRCX, a friend management tool for VRChat, on x86_64 Linux. Use APT on Debian or Ubuntu and DNF on Fedora.
 
-VRCX の起動には Landguard と、Landlock ABI 3 を有効にした Linux 6.2 以降のカーネルが必要です。先に Landguard の配布リポジトリを登録してください。[Landguard のインストール手順](https://github.com/nexryai/landguard#readme)
+VRCX requires Landguard and a Linux kernel with Landlock ABI 3 or later (Linux 6.2 or later). Add the Landguard package repository first. [Landguard installation guide](https://github.com/nexryai/landguard#readme)
 
-## Debian・Ubuntu (APT)
+## Debian and Ubuntu (APT)
 
-次のコマンドで公開鍵と配布リポジトリを登録し、VRCX をインストールします。Debian 12・13、Ubuntu 24.04 向けです。Debian 12 の標準カーネルを使用している場合は、先に上記のカーネル要件を満たしてください。
+These packages support Debian 12 and 13 and Ubuntu 24.04. Debian 12's default kernel needs to be upgraded to meet the Landlock requirement. Add the signing key and package repository, then install VRCX.
 
 ```sh
 curl -fLO https://nexryai.github.io/vrcx-repo/vrcx-archive-key.asc
@@ -17,13 +17,13 @@ sudo apt update
 sudo apt install vrcx
 ```
 
-パッケージには AppArmor のプロファイルが含まれます。システムで AppArmor が有効なら、インストール時にプロファイルが読み込まれます。
+The package includes an AppArmor profile. The installer loads it if AppArmor is enabled.
 
-更新するには `sudo apt update && sudo apt install --only-upgrade vrcx`、削除するには `sudo apt remove vrcx` を実行します。
+To update, run `sudo apt update && sudo apt install --only-upgrade vrcx`. To uninstall, run `sudo apt remove vrcx`.
 
 ## Fedora (DNF)
 
-Fedora 44 で配布リポジトリを登録し、VRCX と SELinux ポリシーをインストールします。DNF が署名鍵の取り込みを確認したら承認します。
+On Fedora 44, add the package repository and install VRCX and its SELinux policy. Accept the signing key when DNF prompts you to import it.
 
 ```sh
 sudo tee /etc/yum.repos.d/vrcx.repo >/dev/null <<'EOF_REPO'
@@ -38,7 +38,7 @@ EOF_REPO
 sudo dnf install vrcx vrcx-selinux
 ```
 
-以前の VRCX 設定を引き継ぐ場合は、初回起動前に既存の設定・キャッシュに SELinux ラベルを付けます。
+If you have used VRCX before, restore the SELinux labels on its existing settings and cache directories before launching it for the first time after installing the policy.
 
 ```sh
 for dir in "$HOME/.config/VRCX" "$HOME/.cache/VRCX" "$HOME/.local/share/VRCX"; do
@@ -46,12 +46,12 @@ for dir in "$HOME/.config/VRCX" "$HOME/.cache/VRCX" "$HOME/.local/share/VRCX"; d
 done
 ```
 
-VRChat のログを読み込むには、Steam のライブラリ設定ファイル `config/libraryfolders.vdf` と、VRChat が使う `steamapps/compatdata/438100` に `sudo restorecon -R` を実行します。ホームディレクトリ内の標準的な配置では、ポリシーが必要なファイルにラベルを割り当てます。
+To let VRCX read VRChat logs, run `sudo restorecon -R` on Steam's `config/libraryfolders.vdf` file and the `steamapps/compatdata/438100` directory used by VRChat. The policy defines file labels for standard Steam library locations in your home directory.
 
-更新するには `sudo dnf upgrade --refresh vrcx vrcx-selinux`、削除するには `sudo dnf remove vrcx vrcx-selinux` を実行します。
+To update, run `sudo dnf upgrade --refresh vrcx vrcx-selinux`. To uninstall, run `sudo dnf remove vrcx vrcx-selinux`.
 
-## 起動
+## Launch VRCX
 
-アプリ一覧から **VRCX** を起動するか、端末で `vrcx` を実行し、VRChat アカウントでログインします。Wayland セッションではネイティブ Wayland で起動します。
+Open **VRCX** from your application menu or run `vrcx` in a terminal, then sign in with your VRChat account. VRCX runs natively on Wayland in a Wayland session.
 
-サンドボックスで許可するファイルは、VRCX のデータと所定の VRChat 関連パスに限られます。独自のフォルダーを使う場合は、そのパスに限ったローカルポリシーが必要です。Landguard の設定は、VRCX と一緒にインストールされる `vrcx-landguard` パッケージの `/etc/landguard/rules.d/app.vrcx.yaml` にあります。AppArmor の追加ルールは `/etc/apparmor.d/local/opt.VRCX.VRCX` に配置できます。
+The sandbox allows access to VRCX data and specific VRChat paths. If you use a custom directory, add a local rule limited to that directory. The `vrcx-landguard` package installs the Landguard profile at `/etc/landguard/rules.d/app.vrcx.yaml`. Add local AppArmor rules in `/etc/apparmor.d/local/opt.VRCX.VRCX`.
