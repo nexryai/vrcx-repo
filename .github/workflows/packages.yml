@@ -1,0 +1,74 @@
+name: Build and publish Linux packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build DEB and RPM in Docker
+        run: |
+          docker build --target build --tag vrcx-build packaging
+          mkdir -p "$RUNNER_TEMP/packages"
+          docker run --rm --volume "$PWD/packaging:/packaging:ro" \
+            --volume "$RUNNER_TEMP/packages:/packages" vrcx-build \
+            bash /packaging/build.sh /packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-x86_64
+          path: ${{ runner.temp }}/packages/
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-x86_64
+          path: ${{ runner.temp }}/packages
+      - name: Sign packages and generate repository metadata
+        env:
+          # Set this environment secret to a dedicated ASCII-armored, unencrypted
+          # OpenPGP private signing key. Keep the same key for subsequent releases.
+          REPOSITORY_GPG_KEY: ${{ secrets.REPOSITORY_GPG_KEY }}
+        run: |
+          docker build --target repository --tag vrcx-repository packaging
+          mkdir -p "$RUNNER_TEMP/site"
+          docker run --rm --network none --env REPOSITORY_GPG_KEY \
+            --volume "$PWD/packaging:/packaging:ro" --volume "$RUNNER_TEMP/packages:/packages:ro" \
+            --volume "$RUNNER_TEMP/site:/site" vrcx-repository \
+            bash /packaging/publish.sh /packages /site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
