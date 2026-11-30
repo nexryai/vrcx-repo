@@ -1,4 +1,4 @@
-policy_module(vrcx, 1.0.3)
+policy_module(vrcx, 1.0.4)
 
 gen_require(`
     type fs_t, tmpfs_t, unconfined_t, user_home_dir_t, user_home_t, user_tmp_t;
@@ -49,6 +49,8 @@ libs_use_ld_so(vrcx_t)
 libs_use_shared_libs(vrcx_t)
 files_read_usr_files(vrcx_t)
 files_read_etc_files(vrcx_t)
+# dconf maps system databases labeled etc_t. Landguard allows reads under /etc/dconf.
+files_map_etc_files(vrcx_t)
 miscfiles_read_localization(vrcx_t)
 miscfiles_read_generic_certs(vrcx_t)
 miscfiles_read_fonts(vrcx_t)

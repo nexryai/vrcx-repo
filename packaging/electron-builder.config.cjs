@@ -48,7 +48,7 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: ['--iteration=6', '--rpm-rpmbuild-define=_build_id_links none', launcher],
+        fpm: ['--iteration=7', '--rpm-rpmbuild-define=_build_id_links none', launcher],
         depends: [
             'alsa-lib',
             'vrcx-landguard',
@@ -66,7 +66,8 @@ module.exports = {
             'libwayland-client',
             'mesa-libgbm',
             'nss',
-            'openssl-libs',
+            'libssl.so.3()(64bit)',
+            'libcrypto.so.3()(64bit)',
             'xdg-utils',
             'zlib-ng-compat'
         ]
