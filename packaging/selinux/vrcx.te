@@ -1,4 +1,4 @@
-policy_module(vrcx, 1.0.6)
+policy_module(vrcx, 1.0.7)
 
 gen_require(`
     type fs_t, tmpfs_t, unconfined_t, user_home_dir_t, user_home_t, user_tmp_t;
@@ -82,8 +82,12 @@ corenet_udp_bind_all_unreserved_ports(vrcx_t)
 # the inherited compositor descriptors and graphical device access separate.
 userdom_stream_connect(vrcx_t)
 allow vrcx_t user_tmp_t:sock_file { getattr read write };
-# wlroots sends the DMA-BUF format table as a shared-memory descriptor.
-allow vrcx_t user_tmp_t:file map;
+# Compositors send the DMA-BUF format table as a memfd that they created. It carries the
+# compositor's own label, and it is opened read-write, so receiving the descriptor checks read
+# and write access. Without the write access the kernel drops the descriptor and the client fails
+# with "file descriptor expected, object (5), message format_table(hu)". Mapping the table needs map.
+allow vrcx_t unconfined_t:file { read write map };
+allow vrcx_t user_tmp_t:file { read write map };
 userdom_use_inherited_user_ptys(vrcx_t)
 optional_policy(`
     dbus_system_bus_client(vrcx_t)
