@@ -48,7 +48,7 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: ['--iteration=10', '--rpm-rpmbuild-define=_build_id_links none', launcher],
+        fpm: ['--iteration=11', '--rpm-rpmbuild-define=_build_id_links none', launcher],
         depends: [
             'alsa-lib',
             'vrcx-landguard',
