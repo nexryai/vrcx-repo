@@ -38,5 +38,6 @@ touch .no-updater
 bash "$script_dir/build-titlebar.sh" build/titlebar
 node "$script_dir/package-electron.cjs"
 
+bash "$script_dir/check-titlebar.sh" build/*.deb build/*.rpm
 mv build/*.deb build/*.rpm "$output_dir"/
 bash "$script_dir/build-landguard.sh" "$output_dir"
