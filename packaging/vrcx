@@ -1,2 +1,3 @@
 #!/bin/sh
+export XDG_DATA_DIRS="/opt/VRCX/resources/titlebar:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 exec /usr/bin/landguard app.vrcx -- "$@"

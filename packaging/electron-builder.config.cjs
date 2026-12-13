@@ -6,6 +6,7 @@ module.exports = {
     ...upstream,
     extraResources: [
         ...upstream.extraResources,
+        { from: 'build/titlebar', to: 'titlebar' },
         { from: 'LICENSE', to: 'LICENSE.VRCX' }
     ],
     linux: {
@@ -17,7 +18,7 @@ module.exports = {
         afterInstall: resolve(__dirname, 'apparmor/postinst'),
         afterRemove: resolve(__dirname, 'apparmor/postrm'),
         fpm: [
-            '--iteration=9', launcher,
+            '--iteration=10', launcher,
             `${resolve(__dirname, 'apparmor/vrcx.rules')}=/usr/share/vrcx/apparmor.rules`,
             `${resolve(__dirname, 'apparmor/render-profile')}=/usr/share/vrcx/render-apparmor-profile`
         ],
@@ -48,7 +49,7 @@ module.exports = {
     },
     rpm: {
         packageCategory: 'Applications/Internet',
-        fpm: ['--iteration=11', '--rpm-rpmbuild-define=_build_id_links none', launcher],
+        fpm: ['--iteration=12', '--rpm-rpmbuild-define=_build_id_links none', launcher],
         depends: [
             'alsa-lib',
             'vrcx-landguard',
